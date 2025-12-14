@@ -1,0 +1,16 @@
+[Unit]
+Description=Ensure psad iptables rules for Docker
+After=docker.service
+Requires=docker.service
+PartOf=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/psad-docker-setup.sh
+RemainAfterExit=yes
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=psad-docker-setup
+
+[Install]
+WantedBy=multi-user.target

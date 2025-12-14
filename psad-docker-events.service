@@ -1,0 +1,16 @@
+[Unit]
+Description=Monitor Docker container events and refresh psad rules
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=simple
+ExecStart=/bin/bash -c 'docker events --filter "type=container" --format "{{.Status}}" | while read status; do case "$status" in start|restart|die|stop) /usr/local/sbin/psad-docker-setup.sh >> /var/log/psad-docker-events.log 2>&1 ;; esac; done'
+Restart=always
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=psad-docker-events
+
+[Install]
+WantedBy=multi-user.target
